@@ -1,0 +1,79 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "startups": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && (data.exists() ? (data.child('owner').val() === auth.uid || root.child('admins/' + auth.uid).val() === true) : newData.child('owner').val() === auth.uid)",
+        ".validate": "!data.exists() || newData.child('owner').val() === data.child('owner').val()"
+      }
+    },
+    "people": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && ($id === auth.uid || root.child('admins/' + auth.uid).val() === true)"
+      }
+    },
+    "apps": {
+      ".indexOn": [
+        "from",
+        "owner"
+      ],
+      ".read": "auth != null && (query.orderByChild === 'from' && query.equalTo === auth.uid || query.orderByChild === 'owner' && query.equalTo === auth.uid)",
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && (data.exists() ? (data.child('from').val() === auth.uid || data.child('owner').val() === auth.uid) : newData.child('from').val() === auth.uid)",
+        ".validate": "(data.exists() || newData.child('status').val() === 'pending') && (!data.exists() || (newData.child('from').val() === data.child('from').val() && newData.child('owner').val() === data.child('owner').val() && (newData.child('status').val() === data.child('status').val() || data.child('owner').val() === auth.uid || newData.child('status').val() === 'withdrawn')))"
+      }
+    },
+    "reqs": {
+      ".indexOn": [
+        "from",
+        "to"
+      ],
+      ".read": "auth != null && (query.orderByChild === 'from' && query.equalTo === auth.uid || query.orderByChild === 'to' && query.equalTo === auth.uid)",
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && (data.exists() ? (data.child('from').val() === auth.uid || data.child('to').val() === auth.uid) : newData.child('from').val() === auth.uid)",
+        ".validate": "(data.exists() || newData.child('status').val() === 'pending') && (!data.exists() || (newData.child('from').val() === data.child('from').val() && newData.child('to').val() === data.child('to').val() && (newData.child('status').val() === data.child('status').val() || data.child('to').val() === auth.uid || newData.child('status').val() === 'withdrawn')))"
+      }
+    },
+    "msgs": {
+      ".indexOn": [
+        "from",
+        "to"
+      ],
+      ".read": "auth != null && (query.orderByChild === 'from' && query.equalTo === auth.uid || query.orderByChild === 'to' && query.equalTo === auth.uid)",
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && !data.exists() && newData.child('from').val() === auth.uid",
+        ".validate": "newData.hasChildren(['cid','from','to','text','ts']) && newData.child('text').isString() && newData.child('text').val().length <= 500"
+      }
+    },
+    "saves": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && ($id.beginsWith(auth.uid + '_') || (data.child('kind').val() === 'startup' && root.child('startups/' + data.child('tid').val() + '/owner').val() === auth.uid))"
+      }
+    },
+    "pres": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && $uid === auth.uid"
+      }
+    },
+    "cats": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+    },
+    "reports": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && (data.exists() ? root.child('admins/' + auth.uid).val() === true : newData.child('by').val() === auth.uid)"
+      }
+    }
+  }
+}
